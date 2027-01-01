@@ -15,6 +15,7 @@ function state(overrides: Partial<AppState> = {}): AppState {
     filter: 'all',
     query: '',
     showingExamples: false,
+    log: [],
     sync: { configured: false, code: null, status: 'disabled' },
     ...overrides,
   };
@@ -50,7 +51,7 @@ describe('render', () => {
     const row = document.querySelector('.row');
     expect(row?.getAttribute('data-id')).toBe('1');
     expect(row?.querySelector('.name')?.textContent).toBe('Rice');
-    expect(row?.querySelector('.meta')?.textContent).toBe('kg · low at 2');
+    expect(row?.querySelector('.meta')?.textContent).toBe('kg · low at 2 · € ');
     expect(row?.querySelector('.pill')?.textContent).toBe('In stock');
     expect(row?.querySelector('.pill')?.className).toContain('good');
   });

@@ -93,12 +93,12 @@ describe('startPantrySync', () => {
 
     const handle = startPantrySync('ABCDEF', vi.fn());
     await waitForSubscription();
-    handle.push([item]);
+    handle.push([item], []);
     await waitForPush();
 
     expect(setDocMock).toHaveBeenCalledWith(
       expect.objectContaining({ __id: 'ABCDEF' }),
-      { items: [item], updatedAt: 'SERVER_TIMESTAMP' },
+      { items: [item], log: [], updatedAt: 'SERVER_TIMESTAMP' },
     );
   });
 
@@ -113,7 +113,7 @@ describe('startPantrySync', () => {
     const handle = startPantrySync('ABCDEF', onItems);
     await waitForSubscription();
 
-    handle.push([item]);
+    handle.push([item], []);
     await waitForPush();
     onItems.mockClear();
 
@@ -132,7 +132,7 @@ describe('startPantrySync', () => {
     const handle = startPantrySync('ABCDEF', onItems);
     await waitForSubscription();
 
-    handle.push([item]);
+    handle.push([item], []);
     await waitForPush();
     onItems.mockClear();
 
@@ -163,7 +163,7 @@ describe('startPantrySync', () => {
     expect(unsubscribe).toHaveBeenCalled();
 
     setDocMock.mockClear();
-    handle.push([item]);
+    handle.push([item], []);
     await new Promise((resolve) => setTimeout(resolve, 10));
     expect(setDocMock).not.toHaveBeenCalled();
   });
@@ -182,7 +182,7 @@ describe('startPantrySync when sync is not configured', () => {
     const handle = startDisabled('ABCDEF', vi.fn(), onStatus);
 
     expect(onStatus).toHaveBeenCalledWith('disabled');
-    expect(() => handle.push([item])).not.toThrow();
+    expect(() => handle.push([item], [])).not.toThrow();
     expect(docMock).not.toHaveBeenCalled();
 
     vi.doUnmock('./firebaseClient');

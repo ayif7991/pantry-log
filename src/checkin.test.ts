@@ -31,6 +31,20 @@ describe('daily check-in', () => {
     expect(shoppingList(store.getState().items)).toHaveLength(1);
   });
 
+  it('leaves out items from India', () => {
+    store.addItem({ name: 'Garam masala', qty: 10, unit: 'g', threshold: 50, category: 'india' });
+    expect(byId('checkinUsed').textContent).not.toContain('Garam masala');
+    expect(byId('checkinList').textContent).not.toContain('Garam masala');
+  });
+
+  it('shows an earlier month when it is picked', () => {
+    store.importHistory([], [{ id: 'hist-1', date: '2026-12-01', name: 'Milk', total: 1.64 }]);
+    const month = byId<HTMLSelectElement>('summaryMonth');
+    month.value = '2026-12';
+    month.dispatchEvent(new Event('change'));
+    expect(byId('summaryBody').textContent).toContain('Grocery spending: €1.64');
+  });
+
   it('hands shopping over to the bulk dialog', () => {
     const open = vi.fn();
     byId('openBulk').addEventListener('click', open);

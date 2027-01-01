@@ -128,10 +128,10 @@ export async function scanReceipt(
       }
     },
   });
-  return extractItemLines(data.text);
+  return extractItemLines(data.text, true);
 }
 
-export function extractItemLines(text: string): string[] {
+export function extractItemLines(text: string, withPrices = false): string[] {
   const rawLines = text.split(/\r?\n/);
   const start = findStart(rawLines);
 
@@ -142,7 +142,7 @@ export function extractItemLines(text: string): string[] {
   const lines: string[] = [];
 
   for (let i = start; i < end; i++) {
-    const line = cleanupLine(rawLines[i] ?? '');
+    const line = cleanupLine(rawLines[i] ?? '', withPrices);
     if (line === null) continue;
 
     const key = line.toLowerCase();
@@ -183,7 +183,7 @@ function findStart(lines: readonly string[]): number {
   return start;
 }
 
-function cleanupLine(raw: string): string | null {
+function cleanupLine(raw: string, withPrices: boolean): string | null {
   let line = raw.replace(/\s+/g, ' ').trim();
   if (!line) return null;
   if (NEGATIVE_PRICE.test(line)) return null; // coupon/discount adjustment, not a product
@@ -215,6 +215,8 @@ function cleanupLine(raw: string): string | null {
 
   // Trailing price(s), optionally with a tax-code letter: "3.99", "3,99", "$3.99 F".
   const trailingPrice = new RegExp(`\\s*${PRICE}\\s*[A-Z]?$`);
+  // The last price on the line is what was paid for it.
+  const paid = line.match(trailingPrice)?.[0].match(/(\d*)[.,](\d{2})/);
   line = line.replace(trailingPrice, '').trim();
   line = line.replace(trailingPrice, '').trim();
 
@@ -224,7 +226,8 @@ function cleanupLine(raw: string): string | null {
   if (!isProbablyItem(line)) return null;
 
   const name = titleCase(line);
-  return qty && qty > 1 ? `${name} x${qty}` : name;
+  const item = qty && qty > 1 ? `${name} x${qty}` : name;
+  return withPrices && paid ? `${item} €${paid[1] || '0'}.${paid[2]}` : item;
 }
 
 function isProbablyItem(line: string): boolean {

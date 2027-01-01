@@ -48,6 +48,14 @@ export function startApp(): void {
     else if (target.closest('.del')) store.removeItem(id);
   });
 
+  byId('list').addEventListener('change', (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.classList.contains('price')) return;
+    const id = input.closest<HTMLElement>('.row')?.dataset['id'];
+    const price = Number.parseFloat(input.value);
+    if (id) store.setPrice(id, price >= 0 ? price : undefined);
+  });
+
   // ---- filter chips ----
   const chips = byId('filterChips');
   chips.addEventListener('click', (event) => {

@@ -108,6 +108,10 @@
       <input type="number" id="fThresh" min="0" step="1" value="1" required>
     </div>
     <div class="field">
+      <label for="fPrice">Price paid in € (optional)</label>
+      <input type="number" id="fPrice" min="0" step="0.01">
+    </div>
+    <div class="field">
       <label for="fCategory">Section</label>
       <select id="fCategory">
         <option value="daily" selected>Daily essentials</option>
@@ -170,6 +174,12 @@
     <p class="hint">Shopping list</p>
     <ul class="checkin-list" id="checkinList"></ul>
     <button type="button" class="btn-plain" id="copyList">Copy list</button>
+
+    <p class="hint">Monthly summary</p>
+    <div class="field"><select id="summaryMonth" aria-label="Month"></select></div>
+    <div id="summaryBody"></div>
+    <button type="button" class="btn-plain" id="importHistory">Import past receipts</button>
+    <input type="file" id="historyFile" accept=".json,application/json" hidden>
 
     <div class="dialog-actions">
       <button type="button" class="btn-plain" id="closeCheckin">Later</button>
