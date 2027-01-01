@@ -425,7 +425,8 @@ details[open] > .category-heading .chevron { transform: rotate(90deg); }
 /* ---------- add panel (dialog) ---------- */
 dialog#addDialog,
 dialog#bulkDialog,
-dialog#syncDialog {
+dialog#syncDialog,
+dialog#checkinDialog {
   border: none;
   border-radius: 18px;
   padding: 0;
@@ -437,7 +438,8 @@ dialog#syncDialog {
 dialog#bulkDialog { width: min(460px, 92vw); }
 dialog#addDialog::backdrop,
 dialog#bulkDialog::backdrop,
-dialog#syncDialog::backdrop {
+dialog#syncDialog::backdrop,
+dialog#checkinDialog::backdrop {
   background: rgba(20, 22, 15, 0.45);
 }
 .dialog-inner { padding: 22px; }
@@ -606,3 +608,21 @@ dialog#syncDialog::backdrop {
 @media (prefers-reduced-motion: no-preference) {
   .row { transition: transform 0.15s ease; }
 }
+
+/* ---------- daily check-in ---------- */
+.actions { flex-wrap: wrap; }
+#openCheckin { position: relative; }
+#openCheckin[data-due="true"]::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--out);
+}
+.checkin-used { max-height: 220px; overflow-y: auto; margin-bottom: 14px; }
+.checkin-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.checkin-name { flex: 1 1 auto; min-width: 0; font-size: 14px; }
+.checkin-list { margin: 0 0 10px; padding-left: 18px; font-size: 14px; line-height: 1.7; }

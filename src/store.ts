@@ -145,8 +145,16 @@ export class Store {
   /** Add several items at once (bulk / receipt entry). Newest first. */
   addItems(inputs: readonly NewItemInput[]): void {
     if (inputs.length === 0) return;
-    const items: PantryItem[] = inputs.map((input) => ({ id: makeId(), ...input }));
-    this.state.items = [...items, ...this.state.items];
+    // Same name and unit means a restock: top up the item already there.
+    const key = (it: { name: string; unit: Unit }) => `${it.name.trim().toLowerCase()}|${it.unit}`;
+    const items = [...this.state.items];
+    const added: PantryItem[] = [];
+    for (const input of inputs) {
+      const existing = [...added, ...items].find((it) => key(it) === key(input));
+      if (existing) existing.qty += input.qty;
+      else added.push({ id: makeId(), ...input });
+    }
+    this.state.items = [...added, ...items];
     this.commit();
   }
 
