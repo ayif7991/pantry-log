@@ -63,7 +63,18 @@ function rowEl(item: PantryItem): HTMLElement {
 
   const nameCol = h('div', { class: 'name-col' }, [
     h('div', { class: 'name' }, [item.name]),
-    h('div', { class: 'meta' }, [`${item.unit} · low at ${item.threshold}`]),
+    h('div', { class: 'meta' }, [
+      `${item.unit} · low at ${item.threshold} · € `,
+      h('input', {
+        type: 'number',
+        class: 'price',
+        min: '0',
+        step: '0.01',
+        placeholder: 'price',
+        'aria-label': `Price of ${item.name} in euros`,
+        ...(item.price !== undefined && { value: item.price.toFixed(2) }),
+      }),
+    ]),
   ]);
 
   const qty = h('div', { class: 'qty' }, [

@@ -74,6 +74,7 @@ Leaving `.env.local` absent is completely fine — the app just stays local-only
 | `npm run typecheck`  | Run `tsc --noEmit`                            |
 | `npm test`           | Run the unit test suite once                  |
 | `npm run test:watch` | Run tests in watch mode                       |
+| `npm run e2e`        | Run the browser tests                         |
 
 Tests run under [Vitest](https://vitest.dev/) with a jsdom environment. Every
 `src/*.ts` module has a matching `src/*.test.ts`; modules that touch the DOM
@@ -83,6 +84,13 @@ browser. `tesseract.js` is mocked in `receiptScan.test.ts` /
 `productScan.test.ts`, and `firebase/firestore` is mocked in
 `remoteSync.test.ts` / `storeSync.test.ts`, so the whole suite runs fully
 offline with no real OCR engine or Firebase project needed.
+
+### End-to-end tests
+
+The tests in `e2e/` drive the app in a real browser with
+[Playwright](https://playwright.dev/). Run `npx playwright install chromium`
+once, then `npm run e2e`. Firebase and OCR are replaced by fakes
+(`e2e/fakes/`), so they need no network and never touch a real project.
 
 ## Layout
 

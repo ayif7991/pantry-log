@@ -626,3 +626,5 @@ dialog#checkinDialog::backdrop {
 .checkin-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
 .checkin-name { flex: 1 1 auto; min-width: 0; font-size: 14px; }
 .checkin-list { margin: 0 0 10px; padding-left: 18px; font-size: 14px; line-height: 1.7; }
+dialog#checkinDialog { max-height: 90vh; overflow-y: auto; }
+.row .meta input.price { width: 72px; font: inherit; color: var(--ink); background: var(--surface-sunk); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }

@@ -7,6 +7,8 @@ export interface PantryItem {
   /** Quantity at or below which the item counts as "running low". */
   threshold: number;
   category: Category;
+  /** Euros paid the last time it was bought, if known. */
+  price?: number;
 }
 
 /** Units offered in the "add item" form. */

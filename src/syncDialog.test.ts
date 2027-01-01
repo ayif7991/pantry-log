@@ -5,7 +5,7 @@ import type { AppState, JoinPantryResult, SyncState } from './store';
 
 /** A minimal stand-in for Store, exposing only what initSyncDialog needs. */
 function makeFakeStore(initialSync: SyncState) {
-  let state: AppState = { items: [], filter: 'all', query: '', showingExamples: false, sync: initialSync };
+  let state: AppState = { items: [], filter: 'all', query: '', showingExamples: false, sync: initialSync, log: [] };
   const listeners = new Set<(state: AppState) => void>();
 
   const notify = (): void => {

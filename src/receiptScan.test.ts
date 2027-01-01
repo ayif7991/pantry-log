@@ -237,7 +237,7 @@ describe('scanReceipt', () => {
       'eng+nld',
       expect.objectContaining({ logger: expect.any(Function) }),
     );
-    expect(lines).toEqual(['Milk', 'Bread']);
+    expect(lines).toEqual(['Milk €2.99', 'Bread €1.50']);
   });
 
   it('forwards OCR progress (only "recognizing text" updates) to onProgress', async () => {

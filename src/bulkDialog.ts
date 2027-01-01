@@ -31,7 +31,7 @@ export function initBulkDialog(onAdd: (inputs: NewItemInput[]) => void): void {
       ...parsed.map((item) =>
         h('span', { class: 'bulk-chip' }, [
           h('span', { class: 'bulk-chip-name' }, [item.name]),
-          h('span', { class: 'bulk-chip-qty' }, [`${item.qty} ${item.unit}`]),
+          h('span', { class: 'bulk-chip-qty' }, [`${item.qty} ${item.unit}${item.price === undefined ? '' : ` · €${item.price.toFixed(2)}`}`]),
         ]),
       ),
     );

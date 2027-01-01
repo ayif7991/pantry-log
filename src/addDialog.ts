@@ -20,6 +20,7 @@ export function initAddDialog(onAdd: (input: NewItemInput) => void): void {
   const unitInput = byId<HTMLSelectElement>('fUnit');
   const threshInput = byId<HTMLInputElement>('fThresh');
   const categoryInput = byId<HTMLSelectElement>('fCategory');
+  const priceInput = byId<HTMLInputElement>('fPrice');
   const scanBtn = byId<HTMLButtonElement>('scanProduct');
   const fileInput = byId<HTMLInputElement>('productFile');
   const status = byId('productScanStatus');
@@ -87,12 +88,15 @@ export function initAddDialog(onAdd: (input: NewItemInput) => void): void {
     const unit: Unit = isUnit(rawUnit) ? rawUnit : 'pcs';
     const category: Category = isCategory(categoryInput.value) ? categoryInput.value : DEFAULT_CATEGORY;
 
+    const price = Number.parseFloat(priceInput.value);
+
     onAdd({
       name,
       qty: Number.parseFloat(qtyInput.value) || 0,
       unit,
       threshold: Number.parseFloat(threshInput.value) || 0,
       category,
+      ...(price >= 0 && { price }),
     });
 
     dialog.close();

@@ -5,6 +5,8 @@ import { isSyncConfigured } from './firebaseClient';
 import { getOrCreatePantryCode, isValidPantryCode, normalizePantryCode, setStoredPantryCode } from './pantryCode';
 import type { PantrySyncHandle, SyncStatus } from './remoteSync';
 import { startPantrySync } from './remoteSync';
+import type { LogEntry } from './monthly';
+import { isoDate, loadLog, makeLogId, saveLog } from './monthly';
 
 export interface SyncState {
   /** Whether this deployment has a Firebase project wired up at all. */
@@ -21,6 +23,8 @@ export interface AppState {
   /** True while the seed examples are on screen and nothing has been saved yet. */
   showingExamples: boolean;
   sync: SyncState;
+  /** Receipts and restocks, for the monthly summary. */
+  log: LogEntry[];
 }
 
 export type JoinPantryResult = { ok: true } | { ok: false; error: string };
@@ -37,6 +41,7 @@ export interface NewItemInput {
   unit: Unit;
   threshold: number;
   category: Category;
+  price?: number;
 }
 
 /**
@@ -53,8 +58,8 @@ export class Store {
     const saved = loadItems();
     const sync: SyncState = { configured: isSyncConfigured, code: null, status: 'disabled' };
     this.state = saved
-      ? { items: saved, filter: 'all', query: '', showingExamples: false, sync }
-      : { items: EXAMPLE_ITEMS.map((it) => ({ ...it })), filter: 'all', query: '', showingExamples: true, sync };
+      ? { items: saved, filter: 'all', query: '', showingExamples: false, sync, log: loadLog() }
+      : { items: EXAMPLE_ITEMS.map((it) => ({ ...it })), filter: 'all', query: '', showingExamples: true, sync, log: loadLog() };
 
     if (isSyncConfigured) this.connectSync(getOrCreatePantryCode());
   }
@@ -80,7 +85,7 @@ export class Store {
         if (remoteItems === null) {
           if (!seeded) {
             seeded = true;
-            this.syncHandle?.push(this.state.items);
+            this.syncHandle?.push(this.state.items, this.state.log);
           }
           return;
         }
@@ -91,6 +96,11 @@ export class Store {
       },
       (status) => {
         this.state.sync = { ...this.state.sync, status };
+        this.emit();
+      },
+      (remoteLog) => {
+        this.state.log = remoteLog;
+        saveLog(remoteLog);
         this.emit();
       },
     );
@@ -120,7 +130,7 @@ export class Store {
   private commit(): void {
     this.state.showingExamples = false;
     saveItems(this.state.items);
-    this.syncHandle?.push(this.state.items);
+    this.syncHandle?.push(this.state.items, this.state.log);
     this.emit();
   }
 
@@ -151,10 +161,71 @@ export class Store {
     const added: PantryItem[] = [];
     for (const input of inputs) {
       const existing = [...added, ...items].find((it) => key(it) === key(input));
-      if (existing) existing.qty += input.qty;
+      if (existing) {
+        existing.qty += input.qty;
+        if (input.price !== undefined) existing.price = input.price;
+      }
       else added.push({ id: makeId(), ...input });
     }
     this.state.items = [...added, ...items];
+    const bought = inputs
+      .filter((input) => input.category !== 'india')
+      .map((input) => ({
+        id: makeLogId(),
+        date: isoDate(),
+        name: input.name.trim(),
+        // Firestore rejects undefined values, so leave the key out.
+        ...(input.price !== undefined && { total: input.price }),
+      }));
+    if (bought.length > 0) this.setLog([...this.state.log, ...bought]);
+    this.commit();
+  }
+
+  /**
+   * Set or clear what was paid for an item. It counts towards today's month,
+   * replacing any price already logged for this item today.
+   */
+  setPrice(id: string, price: number | undefined): void {
+    const item = this.state.items.find((it) => it.id === id);
+    if (!item) return;
+    if (price === undefined) delete item.price;
+    else item.price = price;
+
+    if (item.category !== 'india') {
+      const today = isoDate();
+      const name = item.name.trim();
+      const log = this.state.log.filter(
+        (entry) => !(entry.date === today && entry.name?.toLowerCase() === name.toLowerCase()),
+      );
+      if (price !== undefined) log.push({ id: makeLogId(), date: today, name, total: price });
+      this.setLog(log);
+    }
+    this.commit();
+  }
+
+  removeLogEntry(id: string): void {
+    this.setLog(this.state.log.filter((entry) => entry.id !== id));
+    this.commit();
+  }
+
+  /** Update the log on this device. Follow with commit(), which syncs it. */
+  private setLog(log: LogEntry[]): void {
+    this.state.log = log;
+    saveLog(log);
+  }
+
+  /**
+   * Load past purchases from a file. Items already in the pantry are left as
+   * they are, and entries imported before are skipped, so running it twice is safe.
+   */
+  importHistory(items: readonly NewItemInput[], purchases: readonly LogEntry[]): void {
+    const names = new Set(this.state.items.map((it) => it.name.trim().toLowerCase()));
+    const added = items
+      .filter((it) => !names.has(it.name.trim().toLowerCase()))
+      .map((it) => ({ id: makeId(), ...it }));
+    const ids = new Set(this.state.log.map((entry) => entry.id));
+    this.setLog([...this.state.log, ...purchases.filter((entry) => !ids.has(entry.id))]);
+    this.state.items = [...this.state.items, ...added];
     this.commit();
   }
 

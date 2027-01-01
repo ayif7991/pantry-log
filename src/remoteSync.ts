@@ -1,4 +1,5 @@
 import type { PantryItem } from './types';
+import type { LogEntry } from './monthly';
 import { getFirestoreDb, isSyncConfigured } from './firebaseClient';
 
 const COLLECTION = 'pantries';
@@ -6,8 +7,11 @@ const COLLECTION = 'pantries';
 export type SyncStatus = 'disabled' | 'connecting' | 'synced' | 'error';
 
 export interface PantrySyncHandle {
-  /** Send the current item list to the shared document. */
-  push(items: readonly PantryItem[]): void;
+  /**
+   * Send the item list and purchase log to the shared document. They go in one
+   * write, so a listener never sees a new log next to the old items.
+   */
+  push(items: readonly PantryItem[], log: readonly LogEntry[]): void;
   /** Stop listening for remote changes. */
   stop(): void;
 }
@@ -26,6 +30,7 @@ export function startPantrySync(
   code: string,
   onRemoteItems: (items: PantryItem[] | null) => void,
   onStatus?: (status: SyncStatus) => void,
+  onRemoteLog?: (log: LogEntry[]) => void,
 ): PantrySyncHandle {
   if (!isSyncConfigured) {
     onStatus?.('disabled');
@@ -54,11 +59,12 @@ export function startPantrySync(
         ref,
         (snapshot) => {
           onStatus?.('synced');
-          const data = snapshot.data() as { items?: PantryItem[] } | undefined;
+          const data = snapshot.data() as { items?: PantryItem[]; log?: LogEntry[] } | undefined;
           if (!data?.items) {
             onRemoteItems(null);
             return;
           }
+          onRemoteLog?.(data.log ?? []);
           const json = JSON.stringify(data.items);
           if (json === lastPushedJson) return; // our own write, already applied locally
           onRemoteItems(data.items);
@@ -71,14 +77,14 @@ export function startPantrySync(
   })();
 
   return {
-    push(items) {
+    push(items, log) {
       if (stopped) return;
       lastPushedJson = JSON.stringify(items);
       void (async () => {
         try {
           const ref = await docRefPromise;
           const { setDoc, serverTimestamp } = await import('firebase/firestore');
-          await setDoc(ref, { items, updatedAt: serverTimestamp() });
+          await setDoc(ref, { items, log, updatedAt: serverTimestamp() });
         } catch {
           onStatus?.('error');
         }

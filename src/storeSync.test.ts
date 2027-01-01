@@ -44,7 +44,7 @@ describe('Store with sync configured', () => {
 
     expect(sync.configured).toBe(true);
     expect(isValidPantryCode(sync.code ?? '')).toBe(true);
-    expect(mockStartPantrySync).toHaveBeenCalledWith(sync.code, expect.any(Function), expect.any(Function));
+    expect(mockStartPantrySync).toHaveBeenCalledWith(sync.code, expect.any(Function), expect.any(Function), expect.any(Function));
     expect(getStoredPantryCode()).toBe(sync.code);
   });
 
@@ -62,7 +62,7 @@ describe('Store with sync configured', () => {
 
     store.addItem(newRice);
 
-    expect(mockHandle.push).toHaveBeenCalledWith(store.getState().items);
+    expect(mockHandle.push).toHaveBeenCalledWith(store.getState().items, expect.any(Array));
   });
 
   it('adopts remote items once the subscription delivers them', () => {
@@ -85,7 +85,7 @@ describe('Store with sync configured', () => {
 
     onRemoteItems(null); // nothing remote yet for this code
 
-    expect(mockHandle.push).toHaveBeenCalledWith(store.getState().items);
+    expect(mockHandle.push).toHaveBeenCalledWith(store.getState().items, expect.any(Array));
   });
 
   it('only seeds once per connection, even if called again with null', () => {
@@ -136,7 +136,7 @@ describe('Store with sync configured', () => {
       store.joinPantry('ABCDEF');
 
       expect(mockHandle.stop).toHaveBeenCalled();
-      expect(mockStartPantrySync).toHaveBeenLastCalledWith('ABCDEF', expect.any(Function), expect.any(Function));
+      expect(mockStartPantrySync).toHaveBeenLastCalledWith('ABCDEF', expect.any(Function), expect.any(Function), expect.any(Function));
     });
   });
 });

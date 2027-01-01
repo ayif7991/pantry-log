@@ -61,6 +61,7 @@ export const FIXTURE_HTML = `
         <option value="l">l</option>
       </select>
       <input type="number" id="fThresh" value="1">
+      <input type="number" id="fPrice">
       <select id="fCategory">
         <option value="daily" selected>Daily essentials</option>
         <option value="india">From India</option>
@@ -93,6 +94,12 @@ export const FIXTURE_HTML = `
     <div id="checkinUsed"></div>
     <ul id="checkinList"></ul>
     <button type="button" id="copyList">Copy list</button>
+    <p class="hint">Monthly summary</p>
+    <div class="field"><select id="summaryMonth" aria-label="Month"></select></div>
+    <div id="summaryBody"></div>
+    <button type="button" id="importHistory">Import past receipts</button>
+    <input type="file" id="historyFile" hidden>
+
     <button type="button" id="closeCheckin">Later</button>
     <button type="button" id="checkinDone">Done for today</button>
   </dialog>

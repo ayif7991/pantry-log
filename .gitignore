@@ -8,3 +8,10 @@ dist
 
 # Firebase CLI deploy cache
 .firebase/
+
+# personal shopping history, imported by hand
+pantry-history.json
+
+# Playwright output
+test-results/
+playwright-report/
