@@ -10,6 +10,7 @@ export const FIXTURE_HTML = `
     <header class="app">
       <div class="brand"><h1>Pantry Log</h1><span class="tag" id="lastUpdated"></span></div>
       <div class="actions">
+        <button id="openCheckin">Check-in</button>
         <button id="openSync">Sync</button>
         <button id="openBulk">Scan</button>
         <button id="openAdd">Add item</button>
@@ -87,11 +88,21 @@ export const FIXTURE_HTML = `
     </form>
   </dialog>
 
+  <dialog id="checkinDialog">
+    <button type="button" id="checkinShopped">Yes, add what I bought</button>
+    <div id="checkinUsed"></div>
+    <ul id="checkinList"></ul>
+    <button type="button" id="copyList">Copy list</button>
+    <button type="button" id="closeCheckin">Later</button>
+    <button type="button" id="checkinDone">Done for today</button>
+  </dialog>
+
   <dialog id="syncDialog">
     <div id="syncUnconfigured" hidden></div>
     <div id="syncConfigured" hidden>
       <div id="syncCode"></div>
       <button type="button" id="copyCode">Copy</button>
+      <button type="button" id="copyInvite">Copy invite link</button>
       <div id="syncStatusText"></div>
       <form id="joinForm">
         <input type="text" id="joinCode">

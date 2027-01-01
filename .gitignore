@@ -5,3 +5,6 @@ dist
 
 # tesseract.js language data (downloaded at runtime / by node tests)
 *.traineddata
+
+# Firebase CLI deploy cache
+.firebase/

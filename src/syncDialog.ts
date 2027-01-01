@@ -1,6 +1,7 @@
 import type { Store } from './store';
 import type { SyncStatus } from './remoteSync';
 import { byId } from './dom';
+import { inviteLink } from './pantryCode';
 
 /** Only the slice of Store this dialog actually needs — easy to fake in tests, no private-member baggage. */
 type SyncStore = Pick<Store, 'getState' | 'subscribe' | 'joinPantry'>;
@@ -50,6 +51,18 @@ export function initSyncDialog(store: SyncStore): void {
       copyBtn.textContent = ok ? 'Copied!' : "Couldn't copy";
       setTimeout(() => {
         copyBtn.textContent = original;
+      }, 1500);
+    });
+  });
+
+  const inviteBtn = byId<HTMLButtonElement>('copyInvite');
+  inviteBtn.addEventListener('click', () => {
+    const code = store.getState().sync.code;
+    if (!code) return;
+    void copyToClipboard(inviteLink(code)).then((ok) => {
+      inviteBtn.textContent = ok ? 'Link copied!' : "Couldn't copy";
+      setTimeout(() => {
+        inviteBtn.textContent = 'Copy invite link';
       }, 1500);
     });
   });

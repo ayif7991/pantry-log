@@ -55,3 +55,27 @@ export function getOrCreatePantryCode(): string {
   setStoredPantryCode(code);
   return code;
 }
+
+/** The code carried by an invite link's "#join=CODE", or null if there isn't a valid one. */
+export function codeFromInvite(hash: string): string | null {
+  const match = hash.match(/^#join=([^&]+)$/);
+  const code = match?.[1] ? normalizePantryCode(match[1]) : '';
+  return isValidPantryCode(code) ? code : null;
+}
+
+/**
+ * A link that opens the app already joined to this pantry. The code sits after
+ * "#", which browsers don't send to the web server.
+ */
+export function inviteLink(code: string, base: string = location.origin + location.pathname): string {
+  return `${base}#join=${code}`;
+}
+
+/**
+ * After a switch to another pantry, point an invite address at the new code, so
+ * a reload doesn't switch back. Addresses without an invite are left alone.
+ */
+export function updateInviteAddress(code: string): void {
+  const invited = codeFromInvite(location.hash);
+  if (invited && invited !== code) history.replaceState(history.state, '', `#join=${code}`);
+}

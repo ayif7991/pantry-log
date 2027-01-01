@@ -4,7 +4,9 @@ import { render } from './view';
 import { initAddDialog } from './addDialog';
 import { initBulkDialog } from './bulkDialog';
 import { initSyncDialog } from './syncDialog';
+import { initCheckinDialog } from './checkin';
 import { byId } from './dom';
+import { codeFromInvite, setStoredPantryCode, updateInviteAddress } from './pantryCode';
 
 const FILTERS: readonly Filter[] = ['all', 'good', 'low', 'out'];
 
@@ -14,9 +16,23 @@ function isFilter(value: string | null): value is Filter {
 
 /** Build the app: wire the DOM to a Store and keep the view in sync. */
 export function startApp(): void {
+  // An invite link picks the pantry before the Store connects. The "#join="
+  // part stays in the address, so a home-screen shortcut keeps working.
+  const invited = codeFromInvite(location.hash);
+  if (invited) setStoredPantryCode(invited);
+
   const store = new Store();
 
+  // Opening an invite link in a tab that already shows the app doesn't reload it.
+  window.addEventListener('hashchange', () => {
+    const code = codeFromInvite(location.hash);
+    if (code) store.joinPantry(code);
+  });
+
   store.subscribe(render);
+  store.subscribe(({ sync }) => {
+    if (sync.code) updateInviteAddress(sync.code);
+  });
 
   // ---- list: quantity steppers and delete, via event delegation ----
   byId('list').addEventListener('click', (event) => {
@@ -59,6 +75,7 @@ export function startApp(): void {
   initAddDialog((input) => store.addItem(input));
   initBulkDialog((inputs) => store.addItems(inputs));
   initSyncDialog(store);
+  initCheckinDialog(store);
 
   // First paint.
   render(store.getState());
